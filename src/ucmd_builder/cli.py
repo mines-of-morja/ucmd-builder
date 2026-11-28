@@ -11,6 +11,7 @@ from pathlib import Path
 from . import __version__
 from .build import BuildError, build, created_by
 from .composition import compose
+from .constrain import ConstrainError
 from .forcefield import registry
 from .forcefield.api import SourceError
 from .forcefield.library import list_sets, load_set, load_template
@@ -82,6 +83,18 @@ def _cmd_xyz(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_constrain(args: argparse.Namespace) -> int:
+    from .constrain import constrain_h_bonds
+
+    r = constrain_h_bonds(args.package, args.output, overwrite=args.force)
+    types = ", ".join(f"{k} {v}" for k, v in r.per_type.items() if v)
+    print(
+        f"wrote {args.output}: {r.added} X-H constraints ({types or 'none new'}); "
+        f"largest hydrogen move {r.largest_shift_nm:.4g} nm. This is a model change."
+    )
+    return 0
+
+
 def _cmd_check(args: argparse.Namespace) -> int:
     from ucmd_spec.system import validate_system_package
 
@@ -135,6 +148,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("package", type=Path)
     p.add_argument("-o", "--output", type=Path, required=True)
     p.set_defaults(func=_cmd_xyz)
+    p = sub.add_parser(
+        "constrain", help="copy a package with every X-H bond constrained at r0 (a model change)"
+    )
+    p.add_argument("package", type=Path)
+    p.add_argument("-o", "--output", type=Path, required=True)
+    p.add_argument("--force", action="store_true", help="replace an existing package")
+    p.set_defaults(func=_cmd_constrain)
     p = sub.add_parser("check", help="validate a system package (ucmd-spec)")
     p.add_argument("package", type=Path)
     p.set_defaults(func=_cmd_check)
@@ -150,7 +170,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     try:
         return int(args.func(args))
-    except (RecipeError, SourceError, BuildError, PackingError, MoleculeError) as e:
+    except (RecipeError, SourceError, BuildError, PackingError, MoleculeError, ConstrainError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
 
