@@ -1,0 +1,94 @@
+# VC: vinylene carbonate.
+# Values as printed in the generated GROMACS topology (nm, kJ/mol, degrees, ½k forms);
+# atom indices are 0-based. Transcribed by scripts/transcribe_gromacs.py.
+name = "VC"
+description = "vinylene carbonate"
+smiles = "O=C1OC=CO1"
+formal_charge = 0
+atoms = [
+  { name = "C00", element = "C", type = "opls_800", charge = 0.529968, mass = 12.011, xyz = [0.127, -0.002, 0.001] },
+  { name = "O01", element = "O", type = "opls_801", charge = -0.380868, mass = 15.999, xyz = [0.253, -0.007, 0.001] },
+  { name = "O02", element = "O", type = "opls_802", charge = -0.232281, mass = 15.999, xyz = [0.049, -0.108, 0.004] },
+  { name = "C03", element = "C", type = "opls_803", charge = -0.094084, mass = 12.011, xyz = [-0.078, -0.068, 0.002] },
+  { name = "C04", element = "C", type = "opls_804", charge = -0.09408, mass = 12.011, xyz = [-0.076, 0.07, -0.003] },
+  { name = "O05", element = "O", type = "opls_805", charge = -0.232281, mass = 15.999, xyz = [0.05, 0.106, -0.004] },
+  { name = "H06", element = "H", type = "opls_806", charge = 0.251814, mass = 1.008, xyz = [-0.168, -0.13, 0.004] },
+  { name = "H07", element = "H", type = "opls_807", charge = 0.251812, mass = 1.008, xyz = [-0.159, 0.139, -0.006] },
+]
+bonds = [
+  { atoms = [1, 0], form = "harmonic", r0 = 0.1229, k = 476976.0 },
+  { atoms = [2, 0], form = "harmonic", r0 = 0.1327, k = 179075.2 },
+  { atoms = [3, 2], form = "harmonic", r0 = 0.136, k = 284512.0 },
+  { atoms = [4, 3], form = "harmonic", r0 = 0.1375, k = 428441.6 },
+  { atoms = [5, 4], form = "harmonic", r0 = 0.136, k = 284512.0 },
+  { atoms = [6, 3], form = "harmonic", r0 = 0.108, k = 307105.6 },
+  { atoms = [7, 4], form = "harmonic", r0 = 0.108, k = 307105.6 },
+  { atoms = [5, 0], form = "harmonic", r0 = 0.1327, k = 179075.2 },
+]
+angles = [
+  { atoms = [2, 0, 1], form = "harmonic", theta0 = 123.4, k = 694.544 },
+  { atoms = [3, 2, 0], form = "harmonic", theta0 = 116.9, k = 694.544 },
+  { atoms = [4, 3, 2], form = "harmonic", theta0 = 120.0, k = 585.76 },
+  { atoms = [5, 4, 3], form = "harmonic", theta0 = 120.0, k = 585.76 },
+  { atoms = [6, 3, 2], form = "harmonic", theta0 = 113.4, k = 292.88 },
+  { atoms = [7, 4, 3], form = "harmonic", theta0 = 130.7, k = 292.88 },
+  { atoms = [5, 0, 1], form = "harmonic", theta0 = 123.4, k = 694.544 },
+  { atoms = [5, 0, 2], form = "harmonic", theta0 = 117.45, k = 586.848 },
+  { atoms = [6, 3, 4], form = "harmonic", theta0 = 130.7, k = 292.88 },
+  { atoms = [7, 4, 5], form = "harmonic", theta0 = 113.4, k = 292.88 },
+  { atoms = [4, 5, 0], form = "harmonic", theta0 = 116.9, k = 694.544 },
+]
+dihedrals = [
+  { atoms = [3, 2, 0, 1], form = "ryckaert-bellemans", c = [30.334, 0.0, -30.334, 0.0, 0.0, 0.0] },
+  { atoms = [4, 3, 2, 0], form = "ryckaert-bellemans", c = [30.334, 0.0, -30.334, 0.0, 0.0, 0.0] },
+  { atoms = [5, 4, 3, 2], form = "ryckaert-bellemans", c = [4.707, 1.569, -6.276, 0.0, 0.0, 0.0] },
+  { atoms = [6, 3, 2, 0], form = "ryckaert-bellemans", c = [30.334, 0.0, -30.334, 0.0, 0.0, 0.0] },
+  { atoms = [7, 4, 3, 2], form = "ryckaert-bellemans", c = [30.334, 0.0, -30.334, 0.0, 0.0, 0.0] },
+  { atoms = [4, 5, 0, 1], form = "ryckaert-bellemans", c = [30.334, 0.0, -30.334, 0.0, 0.0, 0.0] },
+  { atoms = [4, 5, 0, 2], form = "ryckaert-bellemans", c = [30.334, 0.0, -30.334, 0.0, 0.0, 0.0] },
+  { atoms = [5, 0, 2, 3], form = "ryckaert-bellemans", c = [30.334, 0.0, -30.334, 0.0, 0.0, 0.0] },
+  { atoms = [6, 3, 4, 5], form = "ryckaert-bellemans", c = [30.334, 0.0, -30.334, 0.0, 0.0, 0.0] },
+  { atoms = [7, 4, 3, 6], form = "ryckaert-bellemans", c = [44.978, 0.0, -44.978, 0.0, 0.0, 0.0] },
+  { atoms = [0, 5, 4, 7], form = "ryckaert-bellemans", c = [30.334, 0.0, -30.334, 0.0, 0.0, 0.0] },
+  { atoms = [3, 4, 5, 0], form = "ryckaert-bellemans", c = [30.334, 0.0, -30.334, 0.0, 0.0, 0.0] },
+]
+impropers = [
+  { atoms = [1, 0, 2, 5], form = "periodic", k = 43.932, n = 2, phi0 = 180.0 },
+  { atoms = [2, 3, 4, 6], form = "periodic", k = 10.46, n = 2, phi0 = 180.0 },
+  { atoms = [3, 4, 5, 7], form = "periodic", k = 10.46, n = 2, phi0 = 180.0 },
+]
+
+[units]
+energy = "kJ/mol"
+length = "nm"
+harmonic = "k/2"
+
+[lj]
+opls_800 = { sigma = 0.355, epsilon = 0.29288 }
+opls_801 = { sigma = 0.296, epsilon = 0.87864 }
+opls_802 = { sigma = 0.29, epsilon = 0.58576 }
+opls_803 = { sigma = 0.355, epsilon = 0.29288 }
+opls_804 = { sigma = 0.355, epsilon = 0.29288 }
+opls_805 = { sigma = 0.29, epsilon = 0.58576 }
+opls_806 = { sigma = 0.242, epsilon = 0.12552 }
+opls_807 = { sigma = 0.242, epsilon = 0.12552 }
+
+[generation]
+tool = "LigParGen 3.0.1 (BOSS 5.1, RDKit 2023.03.3), https://jorgensenresearch.com/ligpargen/"
+input = "SMILES O=C1OC=CO1; charge model 1.14*CM1A-LBCC; net charge 0; optimization rounds 0"
+date = "2026-12-03"
+topology_sha256 = "b25b9b416fa365ce55cc4875d4d62edbc6105c86260ef3f1e25afec31b059ca2"
+
+[[citations]]
+what = "VC parameters: OPLS-AA atom types, Lennard-Jones and bonded terms, 1.14*CM1A-LBCC charges, generated with LigParGen"
+citation = "L. S. Dodda, I. Cabeza de Vaca, J. Tirado-Rives, W. L. Jorgensen, Nucleic Acids Res. 45, W331 (2017)"
+doi = "10.1093/nar/gkx312"
+url = "https://jorgensenresearch.com/ligpargen/"
+
+[[citations]]
+what = "VC partial charges: the 1.14*CM1A-LBCC charge model"
+citation = "L. S. Dodda, J. Z. Vilseck, J. Tirado-Rives, W. L. Jorgensen, J. Phys. Chem. B 121, 3864 (2017)"
+
+[[citations]]
+what = "VC parameter assignment with BOSS"
+citation = "W. L. Jorgensen, J. Tirado-Rives, J. Comput. Chem. 26, 1689 (2005)"

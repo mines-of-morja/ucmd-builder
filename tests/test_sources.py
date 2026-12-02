@@ -75,6 +75,8 @@ def test_emc_values_as_generated_by_ligpargen() -> None:
         ("PC", (13, 13, 1), {"C04": 0.579112, "O05": -0.396004}),
         ("MP", (14, 13, 1), {"C00": 0.437278, "O02": -0.463183}),
         ("FEC", (10, 10, 1), {"C01": 0.584576, "F05": -0.122022}),
+        # VC: LigParGen 3.0.1, SMILES O=C1OC=CO1, fetched 2026-12-03 (ADR 0009 route)
+        ("VC", (8, 8, 3), {"C00": 0.529968, "O01": -0.380868}),
     ],
 )
 def test_more_solvents_as_generated_by_ligpargen(
@@ -256,7 +258,7 @@ def ligpargen_style_itp(set_name: str, template: str) -> str:
 CITE = [{"what": "test topology", "citation": "written by the test from the library template"}]
 
 
-@pytest.mark.parametrize("template", ["EC", "EMC", "DMC", "PC", "MP", "FEC", "PF6", "Li"])
+@pytest.mark.parametrize("template", ["EC", "EMC", "DMC", "PC", "MP", "FEC", "VC", "PF6", "Li"])
 def test_gromacs_import_equals_the_library(tmp_path: Path, template: str) -> None:
     (tmp_path / "m.itp").write_text(ligpargen_style_itp("opls-aa-carbonates", template))
     mol = from_smiles(load_template("opls-aa-carbonates", template).graph.smiles, template)
