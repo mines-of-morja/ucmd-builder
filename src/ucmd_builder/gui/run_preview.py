@@ -363,12 +363,18 @@ class RunPanel(QWidget):
         self.cancel_button.clicked.connect(self.cancel_requested)
         self.plots = LivePlots()
         self.play_button = QPushButton("Play")
+        self.back_button = QPushButton("<")
+        self.back_button.setToolTip("One frame back")
+        self.forward_button = QPushButton(">")
+        self.forward_button.setToolTip("One frame forward")
+        for b in (self.back_button, self.forward_button):
+            b.setMaximumWidth(40)
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.frame_label = QLabel("–")
         self.structure_box = QComboBox()  # only for molecule files with several structures
         self.structure_box.hide()
         self.structure_box.currentIndexChanged.connect(self._structure_chosen)
-        for w in (self.play_button, self.slider):
+        for w in (self.play_button, self.back_button, self.forward_button, self.slider):
             w.setEnabled(False)
         self.status.setWordWrap(True)
         top = QHBoxLayout()
@@ -387,6 +393,8 @@ class RunPanel(QWidget):
         bar.setContentsMargins(4, 2, 4, 2)
         bar.addWidget(self.structure_box, 1)
         bar.addWidget(self.play_button)
+        bar.addWidget(self.back_button)
+        bar.addWidget(self.forward_button)
         bar.addWidget(self.slider, 3)
         bar.addWidget(self.frame_label)
         self.structure_box.setSizeAdjustPolicy(
@@ -406,6 +414,8 @@ class RunPanel(QWidget):
         self._player.setInterval(100)
         self._player.timeout.connect(self._next_frame)
         self.play_button.clicked.connect(self.toggle_play)
+        self.back_button.clicked.connect(lambda: self.step(-1))
+        self.forward_button.clicked.connect(lambda: self.step(1))
         self.slider.valueChanged.connect(self.show_frame)
 
     def _reset(self, outputs: RunOutputs | None) -> None:
@@ -427,6 +437,8 @@ class RunPanel(QWidget):
         self._player.stop()
         self.play_button.setText("Play")
         self.play_button.setEnabled(False)
+        self.back_button.setEnabled(False)
+        self.forward_button.setEnabled(False)
         self.slider.setEnabled(False)
         self.frame_label.setText("–")
         self.plots.reset(outputs.target_K if outputs is not None else None)
@@ -472,6 +484,8 @@ class RunPanel(QWidget):
         self.slider.setRange(0, frames - 1)
         self.slider.setEnabled(several)
         self.play_button.setEnabled(several)
+        self.back_button.setEnabled(several)
+        self.forward_button.setEnabled(several)
         self.slider.setValue(frames - 1)  # the last one: for an optimization the result
         self.show_frame(frames - 1)
 
@@ -568,6 +582,8 @@ class RunPanel(QWidget):
         self.slider.setRange(0, len(trajectory) - 1)
         self.slider.setEnabled(True)
         self.play_button.setEnabled(True)
+        self.back_button.setEnabled(True)
+        self.forward_button.setEnabled(True)
         if at_end and not self._player.isActive():
             self.slider.setValue(len(trajectory) - 1)
         self.show_frame(self.slider.value())
@@ -609,6 +625,14 @@ class RunPanel(QWidget):
         else:
             self._player.start()
             self.play_button.setText("Pause")
+
+    def step(self, delta: int) -> None:
+        """Pause and move one frame (no wrap-around); the slider shows the frame."""
+        if self.trajectory is None:
+            return
+        if self._player.isActive():
+            self.toggle_play()
+        self.slider.setValue(min(max(self.slider.value() + delta, 0), len(self.trajectory) - 1))
 
     def _next_frame(self) -> None:
         if self.trajectory is None:
