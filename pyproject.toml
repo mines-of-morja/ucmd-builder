@@ -22,8 +22,8 @@ dependencies = [
     "rdkit>=2024.3",
     "tomli-w>=1.0",
     # The reference validator of the newest spec version this builder writes (0.2.0, ADR 0026:
-    # proposed in UnitcellMD #59, pinned to that commit until the tag spec-v0.2.0 exists).
-    "ucmd-spec @ git+https://github.com/mines-of-morja/UnitcellMD@1be4eeced2ea6e54e00217e0da39324a98c264cf#subdirectory=spec/validator",
+    # approved 2026-12-11, tag spec-v0.2.0).
+    "ucmd-spec @ git+https://github.com/mines-of-morja/UnitcellMD@spec-v0.2.0#subdirectory=spec/validator",
 ]
 
 [project.optional-dependencies]

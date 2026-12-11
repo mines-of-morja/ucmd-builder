@@ -9,8 +9,8 @@ permissions:
 
 env:
   # Umbrella ref whose spec/ (schemas and fixtures) this builder writes and is tested against:
-  # the proposal of spec 0.2.0 (UnitcellMD #59), until the tag spec-v0.2.0 exists.
-  UMBRELLA_REF: 1be4eeced2ea6e54e00217e0da39324a98c264cf
+  # spec 0.2.0, approved 2026-12-11.
+  UMBRELLA_REF: spec-v0.2.0
 
 jobs:
   test:
