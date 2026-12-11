@@ -7,10 +7,14 @@ from .api import (
     Citation,
     Constraint,
     Conventions,
+    Damping,
+    DrudeSite,
     ForceFieldSource,
     Interaction,
     Parameterized,
+    Polarization,
     SourceError,
+    SpeciesScale,
 )
 from .registry import available, get
 
@@ -21,10 +25,14 @@ __all__ = [
     "Citation",
     "Constraint",
     "Conventions",
+    "Damping",
+    "DrudeSite",
     "ForceFieldSource",
     "Interaction",
     "Parameterized",
+    "Polarization",
     "SourceError",
+    "SpeciesScale",
     "available",
     "get",
 ]

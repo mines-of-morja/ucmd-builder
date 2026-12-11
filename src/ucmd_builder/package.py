@@ -21,12 +21,13 @@ from typing import Any
 import numpy as np
 from ucmd_spec.system import validate_system_package
 
-from .build import BuildError, BuiltMolecule, BuiltSystem
+from .build import BuildError, BuiltMolecule, BuiltSystem, type_name
 
 #: The spec version a package declares: the lowest that expresses it, so packages without
 #: the 0.1.2 key stay byte-identical to earlier builds.
 SPEC_BASE = "0.1.0"
 SPEC_PAIR_OVERRIDES = "0.1.2"  # forcefield.pair_overrides (ADR 0015)
+SPEC_DRUDE = "0.2.0"  # Drude sites, forcefield.drude, lj_species_scale (ADR 0026, proposed)
 
 UNITS = {
     "length": "nm",
@@ -38,10 +39,6 @@ UNITS = {
     "angle": "deg",
 }
 PACKAGE_FILES = ("system.json", "positions.npy", "velocities.npy")
-
-
-def type_name(molecule: str, source_type: str) -> str:
-    return f"{molecule}.{source_type}"
 
 
 def _number(value: float | int) -> float | int:
@@ -82,6 +79,15 @@ def molecule_type_json(m: BuiltMolecule) -> dict[str, Any]:
         }
         for k, a in enumerate(p.atoms)
     ]
+    if p.drude is not None:
+        for atom, site in zip(doc["atoms"], p.drude, strict=True):
+            if site is not None:
+                atom["drude"] = {
+                    "charge_e": float(site.charge_e),
+                    "k_kjmol_nm2": float(site.k_kjmol_nm2),
+                    "mass_amu": float(site.mass_amu),
+                    "thole_a": float(site.thole_a),
+                }
     doc["bonds"] = _interactions(p.bonds, "bond")
     for key, items in (
         ("angles", p.angles),
@@ -136,6 +142,9 @@ def forcefield_json(built: BuiltSystem) -> dict[str, Any]:
             }
             for o in built.pair_overrides
         ]
+    if built.polarization is not None:
+        out["drude"] = built.polarization.drude
+        out["lj_species_scale"] = built.polarization.lj_species_scale
     return out
 
 
@@ -146,7 +155,11 @@ def system_document(built: BuiltSystem, created_utc: str) -> dict[str, Any]:
     L = float(built.box_nm)
     doc: dict[str, Any] = {
         "format": "ucmd-system",
-        "spec_version": SPEC_PAIR_OVERRIDES if built.pair_overrides else SPEC_BASE,
+        "spec_version": SPEC_DRUDE
+        if built.polarization is not None
+        else SPEC_PAIR_OVERRIDES
+        if built.pair_overrides
+        else SPEC_BASE,
         "name": built.name,
     }
     if built.description:

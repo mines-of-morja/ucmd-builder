@@ -24,6 +24,7 @@ from .composition import CompositionResult, compose
 from .constants import G_PER_CM3_IN_AMU_PER_NM3
 from .forcefield import registry
 from .forcefield.api import Conventions, Parameterized, SourceError
+from .forcefield.drude import PackagePolarization, resolve_package
 from .forcefield.library import load_template
 from .initial import maxwell_boltzmann
 from .molecule import MoleculeGraph, from_file, from_smiles
@@ -63,6 +64,7 @@ class BuiltSystem:
     conventions: Conventions
     provenance: dict[str, Any] = field(default_factory=dict)
     pair_overrides: tuple[PairOverride, ...] = ()  # spec 0.1.2, checked when written
+    polarization: PackagePolarization | None = None  # spec 0.2.0 proposal (Drude sites)
 
     @property
     def atom_count(self) -> int:
@@ -164,6 +166,12 @@ def _parameterize(
 def _transform(component: Component, params: Parameterized) -> tuple[Parameterized, list[dict]]:
     if component.charge_scale is None or component.charge_scale == 1.0:
         return params, []
+    if params.is_polarizable:
+        raise BuildError(
+            f"component {component.name}: charge_scale {component.charge_scale} on a polarizable "
+            f"(Drude) model ({params.source_id}) is not defined; its charges are used as "
+            "published"
+        )
     scaled = params.with_charges_scaled(component.charge_scale)
     return scaled, [
         {
@@ -232,6 +240,11 @@ def build(
                 f"the components' force-field conventions differ ({listing}); "
                 "one package uses one set (ADR 0008 §3)"
             )
+
+    try:
+        polarization = resolve_package([(m.name, m.params) for m in molecules], type_name)
+    except SourceError as e:
+        raise BuildError(str(e)) from None
 
     # pair overrides name package types `<molecule>.<source type>` (package.type_name); check
     # them before packing, which can take minutes
@@ -389,6 +402,8 @@ def build(
             ),
         },
     }
+    if polarization is not None:
+        provenance["polarization"] = polarization.record
     if composition is not None:
         provenance["composition"] = composition.to_json()
     if recipe.velocities is not None:
@@ -412,7 +427,13 @@ def build(
         conventions,
         provenance,
         recipe.pair_overrides,
+        polarization,
     )
+
+
+def type_name(molecule: str, source_type: str) -> str:
+    """The package atom type: the source type prefixed with its molecule type (ADR 0009)."""
+    return f"{molecule}.{source_type}"
 
 
 PACKMOL_SLACK = 0.9

@@ -158,6 +158,33 @@ def check_parameters(molecule: MoleculeGraph, p: Parameterized) -> Report:
     # 6. citations
     if not p.citations:
         r.errors.append("no citation")
+    # 7. Drude particles (polarizable sources only)
+    if p.drude is not None:
+        if len(p.drude) != n:
+            r.errors.append(f"{len(p.drude)} Drude entries for {n} atoms")
+        elif p.polarization is None:
+            r.errors.append("Drude particles without the package-wide settings (polarization)")
+        else:
+            for k, site in enumerate(p.drude):
+                if site is None:
+                    continue
+                values = (site.charge_e, site.k_kjmol_nm2, site.mass_amu, site.thole_a)
+                if not all(math.isfinite(v) for v in values):
+                    r.errors.append(f"atom {k}: non-finite Drude parameter")
+                elif not BOND_K[0] <= site.k_kjmol_nm2 <= BOND_K[1]:
+                    r.errors.append(
+                        f"atom {k}: Drude k = {site.k_kjmol_nm2} kJ/mol/nm² outside {BOND_K} "
+                        "(units or ½k?)"
+                    )
+                elif not 0.0 < site.mass_amu < p.atoms[k].mass_amu:
+                    r.errors.append(f"atom {k}: Drude mass {site.mass_amu} amu outside (0, atom)")
+                elif site.charge_e == 0.0 or site.thole_a <= 0.0:
+                    r.errors.append(f"atom {k}: Drude charge 0 or Thole a ≤ 0")
+            damped = set(p.polarization.damped_types) - set(p.lj)
+            if damped:
+                r.errors.append(f"damped types {sorted(damped)} are not types of this molecule")
+    elif p.polarization is not None:
+        r.errors.append("package-wide Drude settings without Drude particles")
     return r
 
 
@@ -189,4 +216,6 @@ def _fingerprint(p: Parameterized) -> str:
         parts.append(repr([(i.atoms, i.form, sorted(i.params.items())) for i in items]))
     parts.append(repr(p.constraints))
     parts.append(repr(None if p.coordinates_nm is None else p.coordinates_nm.tolist()))
+    parts.append(repr(p.drude))
+    parts.append(repr(p.polarization))
     return "\n".join(parts)

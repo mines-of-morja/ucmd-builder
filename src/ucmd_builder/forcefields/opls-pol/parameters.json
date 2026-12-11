@@ -1,0 +1,303 @@
+{
+ "source": "C. Wang, Q. Wu, npj Comput. Mater. 12, 248 (2026), doi 10.1038/s41524-026-02118-6, Supplementary Information, Tables 7-10",
+ "si_sha256": "76fa191281df31cf40f4d23d16a40b8303c33f6fb44bd7d651c8f1cfff854f78",
+ "pages": "SI pages 21-28 (PDF page numbers)",
+ "note": "q' are the charges of the polarizable model before the Drude split (q_DC = q' + q_D, q_DP = -q_D). Ion charges are the full +-1: this model does not scale ions. H alphas are listed but are lumped into the bonded heavy atom in the model (SI Note 2). K_LJ of the Li+ pairs is the single merged cell '1 /' of Table 10, read as 1 for all Li+ pairs.",
+ "molecules": {
+  "EC": {
+   "atoms": [
+    {
+     "label": "H21",
+     "q": 0.0557,
+     "n": 4,
+     "alpha": 0.134,
+     "sd": 0.0
+    },
+    {
+     "label": "C21",
+     "q": 0.179,
+     "n": 2,
+     "alpha": 1.495,
+     "sd": 0.01
+    },
+    {
+     "label": "O21",
+     "q": -0.4304,
+     "n": 2,
+     "alpha": 0.585,
+     "sd": 0.004
+    },
+    {
+     "label": "C22",
+     "q": 0.9261,
+     "n": 1,
+     "alpha": 1.237,
+     "sd": 0.014
+    },
+    {
+     "label": "O22",
+     "q": -0.6461,
+     "n": 1,
+     "alpha": 0.667,
+     "sd": 0.011
+    }
+   ],
+   "A": 6.599,
+   "A_sd": 0.051,
+   "mu_debye": 6.0356,
+   "mu_sd": 0.1793,
+   "Q": 0
+  },
+  "EMC": {
+   "atoms": [
+    {
+     "label": "O41",
+     "q": -0.6847,
+     "n": 1,
+     "alpha": 0.651,
+     "sd": 0.009
+    },
+    {
+     "label": "C41",
+     "q": 1.0819,
+     "n": 1,
+     "alpha": 1.228,
+     "sd": 0.013
+    },
+    {
+     "label": "O42",
+     "q": -0.593,
+     "n": 1,
+     "alpha": 0.594,
+     "sd": 0.008
+    },
+    {
+     "label": "O43",
+     "q": -0.4292,
+     "n": 1,
+     "alpha": 0.601,
+     "sd": 0.006
+    },
+    {
+     "label": "C42",
+     "q": 0.5011,
+     "n": 1,
+     "alpha": 1.625,
+     "sd": 0.022
+    },
+    {
+     "label": "C43",
+     "q": 0.017,
+     "n": 1,
+     "alpha": 1.789,
+     "sd": 0.014
+    },
+    {
+     "label": "C44",
+     "q": -0.2442,
+     "n": 1,
+     "alpha": 1.789,
+     "sd": 0.027
+    },
+    {
+     "label": "H41",
+     "q": -0.0469,
+     "n": 2,
+     "alpha": 0.134,
+     "sd": 0.0
+    },
+    {
+     "label": "H42",
+     "q": 0.0711,
+     "n": 3,
+     "alpha": 0.134,
+     "sd": 0.0
+    },
+    {
+     "label": "H43",
+     "q": 0.0772,
+     "n": 3,
+     "alpha": 0.134,
+     "sd": 0.0
+    }
+   ],
+   "A": 9.35,
+   "A_sd": 0.082,
+   "mu_debye": 0.9776,
+   "mu_sd": 0.2908,
+   "Q": 0
+  },
+  "DMC": {
+   "atoms": [
+    {
+     "label": "H51",
+     "q": 0.066,
+     "n": 6,
+     "alpha": 0.134,
+     "sd": 0.0
+    },
+    {
+     "label": "C51",
+     "q": 0.0635,
+     "n": 2,
+     "alpha": 1.791,
+     "sd": 0.03
+    },
+    {
+     "label": "O51",
+     "q": -0.4672,
+     "n": 2,
+     "alpha": 0.601,
+     "sd": 0.011
+    },
+    {
+     "label": "C52",
+     "q": 1.0706,
+     "n": 1,
+     "alpha": 1.23,
+     "sd": 0.022
+    },
+    {
+     "label": "O52",
+     "q": -0.6592,
+     "n": 1,
+     "alpha": 0.65,
+     "sd": 0.012
+    }
+   ],
+   "A": 7.468,
+   "A_sd": 0.112,
+   "mu_debye": 1.0792,
+   "mu_sd": 0.3554,
+   "Q": 0
+  }
+ },
+ "ions": {
+  "Li+": {
+   "Q": 1,
+   "atoms": [
+    {
+     "label": "Li",
+     "q": 1.0,
+     "n": 1,
+     "alpha": null
+    }
+   ],
+   "A": 0.019,
+   "A_sd": 0.0,
+   "mu_debye": 0.0,
+   "mu_sd": 0.0
+  },
+  "PF6-": {
+   "Q": -1,
+   "atoms": [
+    {
+     "label": "P",
+     "q": 1.34,
+     "n": 1,
+     "alpha": 2.46
+    },
+    {
+     "label": "FP",
+     "q": -0.39,
+     "n": 6,
+     "alpha": 0.364
+    }
+   ],
+   "A": 4.642,
+   "A_sd": 0.04,
+   "mu_debye": 0.0,
+   "mu_sd": 0.0
+  }
+ },
+ "pairs": [
+  {
+   "species_1": "Li+",
+   "species_2": "PF6-",
+   "r_com_A": 3.263,
+   "r_com_sd": 0.0158
+  },
+  {
+   "species_1": "Li+",
+   "species_2": "EC",
+   "r_com_A": 3.6063,
+   "r_com_sd": 0.23
+  },
+  {
+   "species_1": "Li+",
+   "species_2": "EMC",
+   "r_com_A": 3.2755,
+   "r_com_sd": 0.0144
+  },
+  {
+   "species_1": "Li+",
+   "species_2": "DMC",
+   "r_com_A": 3.062,
+   "r_com_sd": 0.0142
+  },
+  {
+   "species_1": "EC",
+   "species_2": "PF6-",
+   "r_com_A": 4.5563,
+   "r_com_sd": 0.1144,
+   "K_LJ": 0.3669,
+   "K_LJ_sd": 0.0039
+  },
+  {
+   "species_1": "EC",
+   "species_2": "EC",
+   "r_com_A": 4.319,
+   "r_com_sd": 0.0902,
+   "K_LJ": 0.4518,
+   "K_LJ_sd": 0.0138
+  },
+  {
+   "species_1": "EC",
+   "species_2": "EMC",
+   "r_com_A": 4.3308,
+   "r_com_sd": 0.0554,
+   "K_LJ": 0.6176,
+   "K_LJ_sd": 0.0127
+  },
+  {
+   "species_1": "EC",
+   "species_2": "DMC",
+   "r_com_A": 4.213,
+   "r_com_sd": 0.0432,
+   "K_LJ": 0.6151,
+   "K_LJ_sd": 0.0144
+  },
+  {
+   "species_1": "EMC",
+   "species_2": "PF6-",
+   "r_com_A": 4.6625,
+   "r_com_sd": 0.1668,
+   "K_LJ": 0.4581,
+   "K_LJ_sd": 0.0026
+  },
+  {
+   "species_1": "EMC",
+   "species_2": "EMC",
+   "r_com_A": 4.388,
+   "r_com_sd": 0.0408,
+   "K_LJ": 0.9764,
+   "K_LJ_sd": 0.0123
+  },
+  {
+   "species_1": "DMC",
+   "species_2": "PF6-",
+   "r_com_A": 4.487,
+   "r_com_sd": 0.0154,
+   "K_LJ": 0.4755,
+   "K_LJ_sd": 0.0034
+  },
+  {
+   "species_1": "DMC",
+   "species_2": "DMC",
+   "r_com_A": 4.037,
+   "r_com_sd": 0.0131,
+   "K_LJ": 0.9642,
+   "K_LJ_sd": 0.0241
+  }
+ ]
+}

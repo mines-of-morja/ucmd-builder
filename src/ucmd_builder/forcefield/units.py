@@ -56,6 +56,14 @@ class Units:
     def length_nm(self, value: float) -> float:
         return clean(float(value) * self.length)
 
+    def volume_nm3(self, value: float) -> float:
+        """A volume (e.g. a polarizability volume α/(4πε₀), printed in Å³) in nm³."""
+        return clean(float(value) * self.length**3)
+
+    def per_nm(self, value: float) -> float:
+        """An inverse length (e.g. a damping rate b, printed in Å⁻¹) in nm⁻¹."""
+        return clean(float(value) / self.length)
+
     def energy_kjmol(self, value: float) -> float:
         return clean(float(value) * self.energy)
 
