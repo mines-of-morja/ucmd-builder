@@ -1,0 +1,92 @@
+# The parameter source `opls-pol` (stage R0 of the polarizable iteration: the published OPLS&Pol
+# model as printed). Read by ucmd_builder/forcefield/opls_pol.py.
+#
+# This directory has no set.toml on purpose: it is not a `library` data set. The numbers live in
+# two files copied byte for byte from the UnitcellMD repository (docs/research/opls-pol/), where
+# they were transcribed from the SI and checked:
+#   parameters.json  SI Tables 7-10: q', atomic and total polarizabilities, mu, r_CoM, K_LJ
+#   lj.json          SI Fig. 2: the LJ table (an image, read by eye, confirmed by a second reading)
+# Values are stored as printed (Å, kcal/mol) and converted to spec units only in code, through
+# ucmd_builder/forcefield/units.py and ucmd_builder/constants.py.
+
+name = "opls-pol"
+version = 1
+description = "OPLS&Pol (Wang & Wu 2026), stage R0: RESP charges q', Drude oscillators on every non-hydrogen atom (Li+ included), Thole and Tang-Toennies damping, pair-specific LJ scaling K_LJ; LJ of SI Fig. 2 (Li+ of Dang); bonded terms, masses and geometries of the library set named in base_set"
+licence = "The article is CC BY 4.0. The Supplementary Information states no licence of its own; the article says the parameters are provided as open-source resources in the Supplementary Material. Open point, recorded in UnitcellMD docs/research/opls-pol/README.md; no contact with the authors (author's decision, 2026-12-04)."
+base_set = "opls-aa-carbonates"
+
+[transcription]
+repository = "https://github.com/mines-of-morja/UnitcellMD"
+files = "docs/research/opls-pol/parameters.json, docs/research/opls-pol/lj.json"
+transcribed = "parameters.json: commit 44cd6a4, 2026-12-04 (transcribe.py and check.py, SI read with pdftotext -layout); lj.json: commit 045e8e4, 2026-12-04 (read by eye)"
+second_reading = "commit 4504805, 2026-12-06 (docs/research/opls-pol/second-reading.md): LJ table and site types confirmed; EMC labels H43 on the O-CH3 carbon C43, H42 on the ethyl CH3 carbon C44 (SI Fig. 1)"
+copied_from = "UnitcellMD main 14af068db788, 2026-12-09"
+parameters_sha256 = "189d9f58989bbf03fb562e66a56f8b05cf5bcd1dbe3d210310692edd1730b500"
+lj_sha256 = "9d6b1ed7c312b6b27a9ff11985fe0cf5fb2d12304333a0eccf0a2e2f3d94fe5d"
+si_sha256 = "76fa191281df31cf40f4d23d16a40b8303c33f6fb44bd7d651c8f1cfff854f78"
+
+# The Drude model, SI Supplementary Note 2 and Note 11 (the LAMMPS input), as printed.
+[drude]
+units = { energy = "kcal/mol", length = "angstrom", harmonic = "k" }
+k_D = 500.0                     # SI Eq. 9: U_D = K_D r², K_D = 500 kcal mol⁻¹ Å⁻² (Lamoureux et al.)
+mass_amu = 0.4                  # SI Note 2: "DP, mass 0.4 g·mol-1" (refs 2, 3: Lamoureux et al. 2003)
+thole_a = 2.6                   # SI Note 2 after Eq. 16: "a was universally set to 2.6"
+thole_cutoff_nm = 1.2           # SI Note 2: "with interactions truncated at 1.2 nm"
+thole_screening = "all-drude-pairs"  # SI Note 2: S(r) on DC-DC, DP-DP, DC-DP "regardless of connectivity"
+lump_hydrogens = true           # SI Note 2 after Eq. 13: α of each H lumped into its bonded heavy atom
+
+# SI Eq. 17: f_TT(r) = 1 − c exp(−b r) Σ_{N=0..4} (b r)^N / N! for the cores of Li+.
+# b is printed without a unit; the LAMMPS input (SI Note 11, `units real`, `coul/tt 4`) makes it Å⁻¹.
+[drude.tang_toennies]
+b_per_angstrom = 4.5
+c = 1.0
+order = 4
+species = ["Li+"]
+
+# Species: name in parameters.json and lj.json -> template of base_set (bonded terms, masses,
+# reference geometry). The atom labels come from the molecule graph (opls_pol.label_atoms).
+[species."EC"]
+template = "EC"
+[species."EMC"]
+template = "EMC"
+[species."DMC"]
+template = "DMC"
+[species."Li+"]
+template = "Li"
+[species."PF6-"]
+template = "PF6"
+
+# Templates of base_set that this source refuses, with the reason. No fallback.
+[not_covered]
+VC = "vinylene carbonate is not part of OPLS&Pol (Wang & Wu 2026 parameterize no VC); it waits for stage R1 (qm-pol)"
+PC = "propylene carbonate is not part of OPLS&Pol (Wang & Wu 2026 parameterize no PC); it waits for stage R1 (qm-pol)"
+MP = "methyl propionate is not part of OPLS&Pol (Wang & Wu 2026)"
+FEC = "FEC is in OPLS&Pol (SI Tables 7, 9, 10), but its parameters are not transcribed into UnitcellMD yet (docs/research/opls-pol/)"
+
+# K_LJ of every pair with Li+, Li+–Li+ included: the main text says "LJ parameters involving Li+
+# were unscaled (KLJ = 1)", and SI Table 10 prints one merged cell "1" for all its Li+ rows. Pairs
+# that neither mentions (PF6-–PF6-, EMC–DMC) have no value here, and the build stops on them.
+[k_lj]
+unscaled_species = "Li+"
+unscaled_value = 1.0
+
+[[citations]]
+what = "OPLS&Pol: permanent charges q' (SI Tables 7, 8), atomic polarizabilities (SI Table 9), K_LJ (SI Table 10), LJ table (SI Fig. 2), Drude, Thole and Tang-Toennies forms and constants (SI Note 2)"
+citation = "C. Wang, Q. Wu, A systematic drude-based parameterization workflow and polarizable force field for battery electrolytes, npj Comput. Mater. 12, 248 (2026), Supplementary Information"
+doi = "10.1038/s41524-026-02118-6"
+
+[[citations]]
+what = "Li+ Lennard-Jones parameters as adopted by OPLS&Pol (σ 1.506 Å, ε 0.165 kcal/mol, SI Fig. 2)"
+citation = "L. X. Dang, J. Chem. Phys. 96, 6970 (1992)"
+
+[[citations]]
+what = "Drude oscillator: K_D = 500 kcal mol⁻¹ Å⁻², Drude mass 0.4 amu (as cited by OPLS&Pol)"
+citation = "G. Lamoureux, A. D. MacKerell, B. Roux, J. Chem. Phys. 119, 5185 (2003); G. Lamoureux, B. Roux, J. Chem. Phys. 119, 3025 (2003)"
+
+[[citations]]
+what = "K_LJ scheme, Tang-Toennies damping of Li+ as adapted for Drude models (as cited by OPLS&Pol)"
+citation = "K. Goloviznina, J. N. Canongia Lopes, M. Costa Gomes, A. A. H. Pádua, J. Chem. Theory Comput. 15, 5858 (2019); K. Goloviznina, Z. Gong, M. F. Costa Gomes, A. A. H. Pádua, J. Chem. Theory Comput. 17, 1606 (2021)"
+
+[[citations]]
+what = "Thole damping function"
+citation = "B. T. Thole, Chem. Phys. 59, 341 (1981)"

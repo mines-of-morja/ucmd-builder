@@ -21,8 +21,9 @@ dependencies = [
     "numpy>=1.26",
     "rdkit>=2024.3",
     "tomli-w>=1.0",
-    # The reference validator of the newest spec version this builder writes (0.1.2, ADR 0015).
-    "ucmd-spec @ git+https://github.com/mines-of-morja/UnitcellMD@spec-v0.1.3#subdirectory=spec/validator",
+    # The reference validator of the newest spec version this builder writes (0.2.0, ADR 0026:
+    # proposed in UnitcellMD #59, pinned to that commit until the tag spec-v0.2.0 exists).
+    "ucmd-spec @ git+https://github.com/mines-of-morja/UnitcellMD@1be4eeced2ea6e54e00217e0da39324a98c264cf#subdirectory=spec/validator",
 ]
 
 [project.optional-dependencies]
@@ -42,6 +43,7 @@ ucmd-build = "ucmd_builder.cli:main"
 [project.entry-points."ucmd_builder.forcefield_sources"]
 library = "ucmd_builder.forcefield.library:LibrarySource"
 gromacs-top = "ucmd_builder.forcefield.gromacs:GromacsTopSource"
+opls-pol = "ucmd_builder.forcefield.opls_pol:OplsPolSource"
 
 [tool.hatch.version]
 path = "src/ucmd_builder/__init__.py"

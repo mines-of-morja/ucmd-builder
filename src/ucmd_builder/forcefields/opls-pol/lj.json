@@ -1,0 +1,75 @@
+{
+ "source": "C. Wang, Q. Wu, npj Comput. Mater. 12, 248 (2026), Supplementary Information, Supplementary Fig. 2 (SI page 16, an image, the table on its left)",
+ "si_sha256": "76fa191281df31cf40f4d23d16a40b8303c33f6fb44bd7d651c8f1cfff854f78",
+ "note": "Read by eye from the rendered page (300 dpi crop) on 2026-12-04; the table is an image, not text, so there is no machine check. Values are those of the types used by Li+, EC, EMC, DMC and PF6- only. The schematic on the right of the figure assigns the types to the sites; the assignment of EMC's two ether O (O42, O43) and of C42/C43/C44 to positions is not needed here because those types are equal.",
+ "units": "sigma in angstrom, epsilon in kcal/mol; geometric combination (OPLS-AA)",
+ "types": {
+  "Li": {
+   "sigma_A": 1.506,
+   "epsilon_kcalmol": 0.165
+  },
+  "O": {
+   "sigma_A": 2.96,
+   "epsilon_kcalmol": 0.21
+  },
+  "O1": {
+   "sigma_A": 2.9,
+   "epsilon_kcalmol": 0.14
+  },
+  "C": {
+   "sigma_A": 3.5,
+   "epsilon_kcalmol": 0.066
+  },
+  "C2": {
+   "sigma_A": 3.55,
+   "epsilon_kcalmol": 0.07
+  },
+  "H": {
+   "sigma_A": 2.5,
+   "epsilon_kcalmol": 0.03
+  },
+  "F0": {
+   "sigma_A": 3.118,
+   "epsilon_kcalmol": 0.061
+  },
+  "P": {
+   "sigma_A": 3.74,
+   "epsilon_kcalmol": 0.2
+  }
+ },
+ "sites": {
+  "EC": {
+   "O22": "O",
+   "O21": "O1",
+   "C22": "C2",
+   "C21": "C",
+   "H21": "H"
+  },
+  "EMC": {
+   "O41": "O",
+   "O42": "O1",
+   "O43": "O1",
+   "C41": "C2",
+   "C42": "C",
+   "C43": "C",
+   "C44": "C",
+   "H41": "H",
+   "H42": "H",
+   "H43": "H"
+  },
+  "DMC": {
+   "O52": "O",
+   "O51": "O1",
+   "C52": "C2",
+   "C51": "C",
+   "H51": "H"
+  },
+  "Li+": {
+   "Li": "Li"
+  },
+  "PF6-": {
+   "P": "P",
+   "FP": "F0"
+  }
+ }
+}

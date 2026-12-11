@@ -60,6 +60,10 @@ Parameters come from **sources** that register through the entry-point group
     from CL&P (ADR 0009).
   - `water-spcfw`: SPC/Fw water.
   - `argon-rahman1964`: Rahman's argon.
+- `opls-pol`: the polarizable OPLS&Pol model as published (Wang & Wu 2026) for EC, EMC, DMC, Li⁺
+  and PF₆⁻. It writes Drude sites (spec 0.2.0). Molecules the paper does not cover
+  (VC, PC) are refused, and so are species pairs without a printed K_LJ unless the recipe gives
+  one with a reason (`unlisted_k_lj`).
 - `gromacs-top`: imports GROMACS `.top`/`.itp` files. These are written by LigParGen, ATB,
   ACPYPE (GAFF), OpenFF Interchange and CHARMM-GUI. A recipe must cite the file's source.
 

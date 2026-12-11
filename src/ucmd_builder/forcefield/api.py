@@ -121,6 +121,73 @@ class Constraint:
     length_nm: float
 
 
+@dataclass(frozen=True)
+class DrudeSite:
+    """A Drude particle attached to one atom (spec v0.2.0 proposal, provisional).
+
+    The atom keeps its permanent charge q' and its total mass. The core carries
+    q' − `charge_e` and the mass minus `mass_amu`; the Drude particle carries `charge_e`
+    (q_DP, e) and `mass_amu` (m_D, amu). The spring is E = ½ k d² with `k_kjmol_nm2`
+    in kJ mol⁻¹ nm⁻² (the spec's ½k form); `thole_a` is the dimensionless Thole parameter.
+    """
+
+    charge_e: float
+    k_kjmol_nm2: float
+    mass_amu: float
+    thole_a: float
+
+
+@dataclass(frozen=True)
+class Damping:
+    """A short-range damping of the charge–Drude interactions of some cores.
+
+    `form` names the function (`tang-toennies`: f(r) = 1 − c e^(−b r) Σ_{n=0..order} (b r)ⁿ/n!),
+    `b_per_nm` in nm⁻¹, `c` and `order` dimensionless.
+    """
+
+    form: str
+    b_per_nm: float
+    c: float
+    order: int
+
+
+@dataclass(frozen=True)
+class SpeciesScale:
+    """The ε scale of every LJ pair between two species of a polarizable model (K_LJ)."""
+
+    species: tuple[str, str]  # sorted
+    epsilon_scale: float
+    origin: str
+
+
+@dataclass(frozen=True)
+class Polarization:
+    """What a polarizable source shares with every molecule of a package.
+
+    Everything except `species` and `damped_types` must be equal for all molecules of one
+    package. `species` is this molecule's name in the model's K_LJ table; `damped_types` are
+    the source atom types of this molecule whose cores get `damping`.
+    """
+
+    model: str
+    species: str
+    thole_screening: str
+    thole_cutoff_nm: float
+    damping: Damping | None
+    damped_types: tuple[str, ...]
+    species_scale: tuple[SpeciesScale, ...]
+
+    def shared(self) -> tuple:
+        """The package-wide part, for comparing two molecules."""
+        return (
+            self.model,
+            self.thole_screening,
+            self.thole_cutoff_nm,
+            self.damping,
+            tuple(sorted(self.species_scale, key=lambda s: s.species)),
+        )
+
+
 @dataclass(frozen=True, eq=False)
 class Parameterized:
     """The result of a source, in the molecule's canonical atom order."""
@@ -138,12 +205,24 @@ class Parameterized:
     coordinates_nm: np.ndarray | None = field(default=None, repr=False)
     description: str = ""
     record: Mapping[str, Any] = field(default_factory=dict)
+    drude: tuple[DrudeSite | None, ...] | None = None
+    """Per atom, in atom order: its Drude particle or None. None: no Drude particles."""
+    polarization: Polarization | None = None
 
     @property
     def net_charge_e(self) -> float:
         return float(sum(a.charge_e for a in self.atoms))
 
+    @property
+    def is_polarizable(self) -> bool:
+        return self.drude is not None
+
     def with_charges_scaled(self, factor: float) -> Parameterized:
+        if self.is_polarizable:
+            raise SourceError(
+                f"{self.source_id}: charge scaling of a polarizable (Drude) model is not "
+                "defined; its permanent charges are used as published (ions at ±1)"
+            )
         atoms = tuple(replace(a, charge_e=a.charge_e * factor) for a in self.atoms)
         return replace(self, atoms=atoms)
 
@@ -168,6 +247,7 @@ class Parameterized:
             coordinates_nm=None
             if self.coordinates_nm is None
             else np.asarray(self.coordinates_nm)[list(order)].copy(),
+            drude=None if self.drude is None else tuple(self.drude[k] for k in order),
         )
 
 
