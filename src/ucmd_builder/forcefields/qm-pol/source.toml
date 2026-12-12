@@ -1,0 +1,43 @@
+# The parameter source `qm-pol` (stage R1 of the polarizable iteration: OPLS&Pol's form with the
+# numbers from our own QM). Read by ucmd_builder/forcefield/qm_pol.py.
+#
+# Design: UnitcellMD docs/design/POL-R1-qm-inputs.md (merged as UnitcellMD #57). The QM numbers are
+# not here: they are one file written by UnitcellMD tools/qm/pol_r1_params.py from the queued QM
+# results (format "ucmd-qm-pol-params", version 1). It is copied byte for byte into this directory
+# as `params.json` once the QM jobs have run and the author has reviewed R1; until then the source
+# refuses every molecule unless the recipe names a parameter file with the option `params`.
+
+name = "qm-pol"
+version = 1
+description = "Polarizable model of stage R1: OPLS&Pol's functional form (Drude on heavy atoms, Thole, Tang-Toennies damping of Li+, pair K_LJ) with q' (RESP), atomic alpha (M06-2X finite field, split by MBIS volumes) and K_LJ (SI Eq. 14) from our own QM; Li+ pair overrides fitted to our Li+ binding curves; bonded terms, masses and LJ of the base set, Li+ LJ of Dang as in R0"
+base_set = "opls-aa-carbonates"
+params_file = "params.json"
+params_format = "ucmd-qm-pol-params"
+params_version = 1
+
+# Everything R1 does not recalibrate is R0's (design §1, "everything else: unchanged"): the Drude
+# spring, mass, Thole a, screening and cutoff, the Tang-Toennies damping of Li+ and Dang's Li+ LJ
+# are read from the source `opls-pol` at run time, so they are never typed twice.
+[inherited_from_opls_pol]
+drude = ["k_D", "mass_amu", "thole_a", "thole_cutoff_nm", "thole_screening", "tang_toennies"]
+li_lj = "Li+ / Li of opls-pol lj.json (Dang 1992, as adopted by OPLS&Pol)"
+
+# Parameter-file species -> template of base_set. The file's atom names must be the template's.
+[species]
+EC = "EC"
+DMC = "DMC"
+EMC = "EMC"
+VC = "VC"
+PC = "PC"
+Li = "Li"
+PF6 = "PF6"
+
+[[citations]]
+what = "Functional form of the polarizable model, SI Eq. 14 (K_LJ), the inherited form constants"
+citation = "C. Wang, Q. Wu, npj Comput. Mater. 12, 248 (2026), Supplementary Information"
+doi = "10.1038/s41524-026-02118-6"
+
+[[citations]]
+what = "q', atomic alpha, A, mu and K_LJ of stage R1 (our QM: Psi4 1.9.1; levels in the parameter file)"
+citation = "UnitcellMD tools/qm (pol_r1_monomer.py, pol_r1_params.py), design docs/design/POL-R1-qm-inputs.md"
+url = "https://github.com/mines-of-morja/UnitcellMD"

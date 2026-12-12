@@ -247,9 +247,28 @@ def build(
         raise BuildError(str(e)) from None
 
     # pair overrides name package types `<molecule>.<source type>` (package.type_name); check
-    # them before packing, which can take minutes
+    # them before packing, which can take minutes. A polarizable source may carry its own
+    # (e.g. qm-pol's Li+ pairs); a recipe override of the same pair is refused, not merged.
+    pair_overrides = tuple(recipe.pair_overrides)
+    if polarization is not None and polarization.pair_overrides:
+        taken = {frozenset(o.types) for o in pair_overrides}
+        for o in polarization.pair_overrides:
+            if frozenset(o["types"]) in taken:
+                raise BuildError(
+                    f"pair_override {o['types']}: the source already sets this pair "
+                    f"({o['citation']}); remove it from the recipe"
+                )
+            pair_overrides += (
+                PairOverride(
+                    (o["types"][0], o["types"][1]),
+                    o["sigma_nm"],
+                    o["epsilon_kjmol"],
+                    o["citation"],
+                    f"from the polarizable source: {o['citation']}",
+                ),
+            )
     package_types = {f"{m.name}.{a.type}" for m in molecules for a in m.params.atoms}
-    for o in recipe.pair_overrides:
+    for o in pair_overrides:
         unknown = [t for t in o.types if t not in package_types]
         if unknown:
             raise BuildError(
@@ -366,7 +385,7 @@ def build(
             }
         )
 
-    for o in recipe.pair_overrides:
+    for o in pair_overrides:
         entry = {"what": f"LJ pair override {o.types[0]} – {o.types[1]}", "citation": o.citation}
         if entry not in citations:
             citations.append(entry)
@@ -426,7 +445,7 @@ def build(
         velocities,
         conventions,
         provenance,
-        recipe.pair_overrides,
+        pair_overrides,
         polarization,
     )
 
