@@ -44,6 +44,7 @@ ucmd-build = "ucmd_builder.cli:main"
 library = "ucmd_builder.forcefield.library:LibrarySource"
 gromacs-top = "ucmd_builder.forcefield.gromacs:GromacsTopSource"
 opls-pol = "ucmd_builder.forcefield.opls_pol:OplsPolSource"
+qm-pol = "ucmd_builder.forcefield.qm_pol:QmPolSource"
 
 [tool.hatch.version]
 path = "src/ucmd_builder/__init__.py"

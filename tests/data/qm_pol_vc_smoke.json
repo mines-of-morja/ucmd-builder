@@ -1,0 +1,158 @@
+{
+ "format": "ucmd-qm-pol-params",
+ "version": 1,
+ "stage": "R1",
+ "design": "docs/design/POL-R1-qm-inputs.md (UnitcellMD #57)",
+ "generated": {
+  "by": "tools/qm/pol_r1_params.py",
+  "git_head": "91583dbde524baca9facc11bb2e5617e11ef59ff",
+  "date": "2026-12-12"
+ },
+ "smoke": true,
+ "choices": {
+  "radii": "mk",
+  "descriptors": "lowest",
+  "alpha_split": "alpha-V (MBIS volumes)",
+  "charges": "two-stage RESP on the lowest minimum, B3LYP5/def2-TZVP ESP"
+ },
+ "units": {
+  "q": "e",
+  "alpha": "angstrom^3",
+  "mu": "debye",
+  "r": "angstrom"
+ },
+ "inputs": {
+  "r1_free_atoms.json": "7636391accf1bd36a598578be6cc0be0bf0f727f29d7bcd71796b320e67c3298",
+  "r1_minima_VC.json": "56a9e2ff7b4f9a570ea76c8f74943343d63144ca3f150b796badd3571b60ab73",
+  "r1_minima_Li.json": "1aabd93c4a3dc6c3004104dc5ab47745c77554c2ce4c5ec7a557a1bae2350723"
+ },
+ "species": {
+  "VC": {
+   "charge": 0,
+   "atoms": [
+    {
+     "name": "C00",
+     "element": "C",
+     "q_e": 0.795624,
+     "alpha_A3": 0.828247,
+     "alpha_lumped_A3": 0.828247
+    },
+    {
+     "name": "O01",
+     "element": "O",
+     "q_e": -0.50883,
+     "alpha_A3": 0.786141,
+     "alpha_lumped_A3": 0.786141
+    },
+    {
+     "name": "O02",
+     "element": "O",
+     "q_e": -0.260238,
+     "alpha_A3": 0.684302,
+     "alpha_lumped_A3": 0.684302
+    },
+    {
+     "name": "C03",
+     "element": "C",
+     "q_e": -0.057182,
+     "alpha_A3": 1.428209,
+     "alpha_lumped_A3": 1.612661
+    },
+    {
+     "name": "C04",
+     "element": "C",
+     "q_e": -0.057182,
+     "alpha_A3": 1.427762,
+     "alpha_lumped_A3": 1.612273
+    },
+    {
+     "name": "O05",
+     "element": "O",
+     "q_e": -0.260238,
+     "alpha_A3": 0.684371,
+     "alpha_lumped_A3": 0.684371
+    },
+    {
+     "name": "H06",
+     "element": "H",
+     "q_e": 0.174023,
+     "alpha_A3": 0.184452,
+     "alpha_lumped_A3": 0.0
+    },
+    {
+     "name": "H07",
+     "element": "H",
+     "q_e": 0.174023,
+     "alpha_A3": 0.18451,
+     "alpha_lumped_A3": 0.0
+    }
+   ],
+   "A_A3": 6.207994845737086,
+   "A_sd_A3": 0.0,
+   "mu_D": 4.735782359344465,
+   "mu_sd_D": 0.0,
+   "mu_rms_D": 4.735782359344465,
+   "n_structures": 1,
+   "descriptors": "r1_minima_VC.json (lowest minimum)",
+   "resp": {
+    "radii": "mk",
+    "conformers": [
+     "template"
+    ],
+    "esp_rms_au": [
+     0.0027746654980480225
+    ]
+   },
+   "resp_multi_conformer": null,
+   "class": "qm-ours"
+  },
+  "Li": {
+   "charge": 1,
+   "atoms": [
+    {
+     "name": "Li",
+     "element": "Li",
+     "q_e": 1.0,
+     "alpha_A3": 0.02902395135374237,
+     "alpha_lumped_A3": 0.02902395135374237
+    }
+   ],
+   "A_A3": 0.02902395135374237,
+   "A_sd_A3": 0.0,
+   "mu_D": 0.0,
+   "mu_sd_D": 0.0,
+   "descriptors": "r1_minima_Li.json (m06-2x/aug-cc-pwcvtz)",
+   "class": "qm-ours"
+  }
+ },
+ "k_lj": [
+  {
+   "species": [
+    "Li",
+    "Li"
+   ],
+   "K": 1.0,
+   "class": "inherited-R0",
+   "origin": "LJ pairs with Li+ unscaled (OPLS&Pol main text; design §1)"
+  },
+  {
+   "species": [
+    "Li",
+    "VC"
+   ],
+   "K": 1.0,
+   "class": "inherited-R0",
+   "origin": "LJ pairs with Li+ unscaled (OPLS&Pol main text; design §1)"
+  },
+  {
+   "species": [
+    "VC",
+    "VC"
+   ],
+   "K": 0.557167,
+   "class": "qm-ours",
+   "origin": "SI Eq. 14 from our A and μ (neutral pair: no r_CoM)"
+  }
+ ],
+ "missing_k_lj": []
+}

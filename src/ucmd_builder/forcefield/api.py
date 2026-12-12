@@ -161,6 +161,19 @@ class SpeciesScale:
 
 
 @dataclass(frozen=True)
+class PairLJ:
+    """σ and ε (spec units) for the LJ pair of two source atom types of two species, instead of
+    the combination rule and K_LJ: a pair override that a polarizable source carries (spec 0.1.2
+    `pair_overrides`, ADR 0015). It is written only if both species are in the package."""
+
+    species: tuple[str, str]
+    types: tuple[str, str]  # types[i] belongs to species[i]
+    sigma_nm: float
+    epsilon_kjmol: float
+    origin: str
+
+
+@dataclass(frozen=True)
 class Polarization:
     """What a polarizable source shares with every molecule of a package.
 
@@ -176,6 +189,7 @@ class Polarization:
     damping: Damping | None
     damped_types: tuple[str, ...]
     species_scale: tuple[SpeciesScale, ...]
+    pair_lj: tuple[PairLJ, ...] = ()
 
     def shared(self) -> tuple:
         """The package-wide part, for comparing two molecules."""
@@ -185,6 +199,7 @@ class Polarization:
             self.thole_cutoff_nm,
             self.damping,
             tuple(sorted(self.species_scale, key=lambda s: s.species)),
+            tuple(sorted(self.pair_lj, key=lambda p: (p.species, p.types))),
         )
 
 
