@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from ..constants import COULOMB_KJMOL_NM_PER_E2
@@ -77,6 +77,9 @@ class PackagePolarization:
     drude: dict[str, Any]
     lj_species_scale: list[dict[str, Any]]
     record: dict[str, Any]
+    pair_overrides: list[dict[str, Any]] = field(default_factory=list)
+    """Pair overrides the model carries (PairLJ), as package types: `types`, `sigma_nm`,
+    `epsilon_kjmol`, `citation`."""
 
 
 def resolve_package(
@@ -142,7 +145,36 @@ def resolve_package(
     damping = _damping(polar, models, first.damping, type_name)
     if damping:
         drude["damping"] = damping
-    return PackagePolarization(drude, scales, {"model": first.model, "lj_species_scale": record})
+    overrides = _pair_overrides(polar, models, type_name)
+    rec: dict[str, Any] = {"model": first.model, "lj_species_scale": record}
+    if overrides:
+        rec["pair_overrides"] = overrides
+    return PackagePolarization(drude, scales, rec, overrides)
+
+
+def _pair_overrides(
+    polar: Sequence[tuple[str, Parameterized]],
+    models: Sequence[Polarization],
+    type_name: Callable[[str, str], str],
+) -> list[dict[str, Any]]:
+    """The model's PairLJ entries whose two species are both in the package, as package types.
+    A species that appears as several molecule types gets the override for each of them."""
+    by_species: dict[str, list[str]] = {}
+    for (name, _), m in zip(polar, models, strict=True):
+        by_species.setdefault(m.species, []).append(name)
+    out = []
+    for p in models[0].pair_lj:
+        for mol_a in by_species.get(p.species[0], []):
+            for mol_b in by_species.get(p.species[1], []):
+                out.append(
+                    {
+                        "types": [type_name(mol_a, p.types[0]), type_name(mol_b, p.types[1])],
+                        "sigma_nm": p.sigma_nm,
+                        "epsilon_kjmol": p.epsilon_kjmol,
+                        "citation": p.origin,
+                    }
+                )
+    return out
 
 
 def _damping(
