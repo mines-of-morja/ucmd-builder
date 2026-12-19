@@ -17,6 +17,7 @@ from .forcefield.api import SourceError
 from .forcefield.library import list_sets, load_set, load_template
 from .molecule import MoleculeError
 from .packing import PackingError
+from .positions import MAX_BOND_DEVIATION_NM, PositionsError
 from .recipe import RecipeError, load_recipe
 
 
@@ -95,6 +96,27 @@ def _cmd_constrain(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_positions(args: argparse.Namespace) -> int:
+    from .positions import positions_from
+
+    r = positions_from(
+        args.package,
+        args.source,
+        args.output,
+        note=args.note,
+        match=args.match,
+        max_bond_deviation_nm=args.max_bond_deviation_nm,
+        overwrite=args.force,
+    )
+    reordered = f"; atoms reordered in {', '.join(r.remapped)}" if r.remapped else ""
+    print(
+        f"wrote {args.output}: the model of {args.package} with the positions and cell of "
+        f"{args.source}{reordered}; largest bond deviation from r0 "
+        f"{r.largest_bond_deviation_nm:.4f} nm. Velocities: none (the run generates them)."
+    )
+    return 0
+
+
 def _cmd_check(args: argparse.Namespace) -> int:
     from ucmd_spec.system import validate_system_package
 
@@ -155,6 +177,32 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("-o", "--output", type=Path, required=True)
     p.add_argument("--force", action="store_true", help="replace an existing package")
     p.set_defaults(func=_cmd_constrain)
+    p = sub.add_parser(
+        "positions",
+        help="copy a package with the positions and cell of another package of the same "
+        "molecules (e.g. its minimized fixed-charge twin)",
+    )
+    p.add_argument("package", type=Path, help="the package whose model is kept")
+    p.add_argument(
+        "--from", dest="source", type=Path, required=True, help="the package of the positions"
+    )
+    p.add_argument("-o", "--output", type=Path, required=True)
+    p.add_argument("--note", required=True, help="why, recorded in provenance.notes")
+    p.add_argument(
+        "--match",
+        choices=("names", "graph"),
+        default="names",
+        help="names (default): atom by atom the same name, element and mass; graph: per "
+        "molecule type by element and bond graph, for atom orders that differ (PF6-)",
+    )
+    p.add_argument(
+        "--max-bond-deviation-nm",
+        type=float,
+        default=MAX_BOND_DEVIATION_NM,
+        help="refuse if a bond lies farther from its r0 after the copy (default %(default)s)",
+    )
+    p.add_argument("--force", action="store_true", help="replace an existing package")
+    p.set_defaults(func=_cmd_positions)
     p = sub.add_parser("check", help="validate a system package (ucmd-spec)")
     p.add_argument("package", type=Path)
     p.set_defaults(func=_cmd_check)
@@ -170,7 +218,15 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     try:
         return int(args.func(args))
-    except (RecipeError, SourceError, BuildError, PackingError, MoleculeError, ConstrainError) as e:
+    except (
+        RecipeError,
+        SourceError,
+        BuildError,
+        PackingError,
+        MoleculeError,
+        ConstrainError,
+        PositionsError,
+    ) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
 

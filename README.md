@@ -46,8 +46,20 @@ ucmd-build compose RECIPE                      composition calculator: counts, b
 ucmd-build sources                             installed force-field sources (plug-ins)
 ucmd-build library [--set NAME]                data sets and templates of the `library` source
 ucmd-build xyz PACKAGE -o FILE.xyz             extended XYZ (Å) for OVITO, VMD, Jmol, ase gui
+ucmd-build constrain PACKAGE -o OUT            copy with every X-H bond constrained at r0 (a model change)
+ucmd-build positions PACKAGE --from SOURCE -o OUT --note WHY [--match names|graph]
+                                               copy with the positions and cell of SOURCE
 ucmd-build check PACKAGE                       validate a package (ucmd-spec)
 ```
+
+`positions` makes start states that the recipe cannot: no engine minimizes a package with Drude
+particles, so a polarizable package takes the positions of its minimized fixed-charge twin (the
+same recipe with another source; `--match names`, atom by atom), or of another model's
+equilibrated box (`--match graph`: atoms matched per molecule type by element and bond graph, for
+atom orders that differ, such as PF₆⁻ from SMILES and from the library template). The model stays
+PACKAGE's; velocities are not copied; the package holds no Drude positions (the run relaxes them).
+Every bond must lie within 0.02 nm of its r0 afterwards, and the provenance records the source's
+hash, the matching and the note.
 
 ## Force-field sources are plug-ins
 
