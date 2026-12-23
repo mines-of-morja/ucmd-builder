@@ -5,8 +5,10 @@ spec-conformant system packages: molecules in, packed and parameterized periodic
 never runs MD; that is the job of `ucmd-engine`. Plan and shared spec:
 [UnitcellMD](https://github.com/mines-of-morja/UnitcellMD).
 
-**Status:** B1a, the headless builder, and B2a, the GUI preview, are under review. B1b
-(crystals, Wigner sampling, LAMMPS export) and the rest of the GUI (B2b) follow.
+**Status:** Gates B1a, the headless builder, and B2a, the GUI preview, are approved
+(2026-11-28; [gate records](https://github.com/mines-of-morja/UnitcellMD/tree/main/docs/gates)).
+`main` also holds the GUI's results view (B2c, steps 1–3) and its layout and queue page (B2d).
+B1b (crystals, Wigner sampling, LAMMPS export) and the rest of the GUI (B2b) follow.
 
 ## The GUI
 
