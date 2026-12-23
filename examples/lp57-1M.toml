@@ -1,8 +1,10 @@
 # 1 M LiPF6 in EC:EMC 3:7 (w:w) with 500 solvent molecules: Lehnert 2025, SI Table S1.
 # Force field: the working horse of ADR 0009 (OPLS-AA, LigParGen solvents, JJ06 Li+, CL&P PF6-),
 # ion charges scaled by zeta = 0.75 (Lehnert SI Table S3).
-# The density is a placeholder until the Landesfeind 2019 SI is available; see the note in the
-# package provenance. Build:  ucmd-build build examples/lp57-1M.toml -o lp57-1M.ucsys
+# The density is still a placeholder (see the note in the package provenance). The Landesfeind
+# 2019 SI has been read since 2026-11-25 (its density fit is in UnitcellMD's literature ledger);
+# which value replaces 1.2 is the author's choice.
+# Build:  ucmd-build build examples/lp57-1M.toml -o lp57-1M.ucsys
 format = "ucmd-build"
 version = "0.1"
 name = "lipf6-ec-emc-1M"
