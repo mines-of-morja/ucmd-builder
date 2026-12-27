@@ -224,8 +224,11 @@ def from_smiles(smiles: str, name: str, *, seed: int = 1) -> MoleculeGraph:
 def from_file(path: Path, name: str | None = None, *, charge: int = 0) -> MoleculeGraph:
     """Graph from a MOL/SDF, PDB or XYZ file (hydrogens kept as given).
 
-    XYZ files carry no bonds: connectivity is perceived from the geometry, and `charge` is the
-    total charge used for that perception.
+    XYZ files carry no bonds: connectivity is perceived from the geometry.
+
+    `charge` is the total formal charge in e. XYZ and most PDB files carry none, so an ion needs
+    it; it is put on the first atom, since only the total is used. A file with formal charges of
+    its own (always MOL and SDF, where none means neutral) must agree with a `charge` ≠ 0.
     """
     from rdkit import Chem
 
@@ -246,4 +249,15 @@ def from_file(path: Path, name: str | None = None, *, charge: int = 0) -> Molecu
         raise MoleculeError(f"{path}: unsupported structure format {suffix!r} (MOL, SDF, PDB, XYZ)")
     if mol is None:
         raise MoleculeError(f"{path}: RDKit cannot read this file")
-    return from_rdkit(mol, label)
+    graph = from_rdkit(mol, label)
+    if charge in (0, graph.formal_charge):  # 0 is also "not given": the file decides
+        return graph
+    if suffix in (".mol", ".sdf") or any(graph.formal_charges):
+        raise MoleculeError(
+            f"{path}: charge = {charge:+d} was given, but the formal charges in the file add up "
+            f"to {graph.formal_charge:+d}"
+        )
+    charges = [charge] + [0] * (graph.n_atoms - 1)
+    return MoleculeGraph.make(
+        label, graph.elements, graph.bonds, charges, graph.coordinates_nm, graph.smiles
+    )
