@@ -8,7 +8,8 @@ What the source does with a molecule:
 
 1. It finds the molecule's template in the base library set (`opls-aa-carbonates`) by graph
    isomorphism. A template of that set that OPLS&Pol does not cover (VC, PC, …) is refused with the
-   reason; there is no fallback.
+   reason; there is no fallback. `source.toml` pins every template it covers by its SHA-256: if the
+   library set changes one, the source refuses it until `source.toml` is edited.
 2. Bonded terms, masses and the reference geometry are the template's (OPLS-AA, the paper's family;
    LigParGen for the carbonates, CL&P for PF₆⁻). They are reordered onto the molecule.
 3. Every atom gets its label of SI Tables 7–9 from the molecule graph (`label_atoms`), then:
@@ -88,6 +89,7 @@ class Model:
     base_set: str
     transcription: Mapping[str, str]
     species_template: Mapping[str, str]
+    template_sha256: Mapping[str, str]  # species -> SHA-256 of its template file
     not_covered: Mapping[str, str]
     charges: Mapping[str, Mapping[str, float]]  # species -> label -> q' (e)
     alpha_A3: Mapping[str, Mapping[str, float]]  # species -> label -> α as printed (Å³)
@@ -169,6 +171,7 @@ def load_model() -> Model:
         base_set=doc["base_set"],
         transcription=dict(doc["transcription"]),
         species_template={sp: v["template"] for sp, v in species.items()},
+        template_sha256={sp: v["template_sha256"] for sp, v in species.items()},
         not_covered=dict(doc.get("not_covered", {})),
         charges=charges,
         alpha_A3=alpha,
@@ -427,6 +430,7 @@ class OplsPolSource:
                     f"opls-pol: {molecule.name} has formal charge {molecule.formal_charge}, "
                     f"{name} has {template.graph.formal_charge}"
                 )
+            template.check_pin(NAME, model.template_sha256[covered[name]])
             return covered[name], template, mapping
         raise SourceError(
             f"opls-pol: {molecule.name} ({molecule.formula()}) is none of the species this source "

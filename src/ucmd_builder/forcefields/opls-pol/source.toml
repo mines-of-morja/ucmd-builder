@@ -45,16 +45,24 @@ species = ["Li+"]
 
 # Species: name in parameters.json and lj.json -> template of base_set (bonded terms, masses,
 # reference geometry). The atom labels come from the molecule graph (opls_pol.label_atoms).
+# template_sha256 pins the template file (UnitcellMD task RV-14): base_set follows the fixed-charge
+# model, and ADR 0014 plans Caleman's EC for it. If a template changes there, the build stops here.
+# Which template R0 then uses is the author's choice; do not just copy the new hash.
 [species."EC"]
 template = "EC"
+template_sha256 = "672f73e7117126574671b8221c5cf43991e81eeebc0684fe55ce63d27d406c96"
 [species."EMC"]
 template = "EMC"
+template_sha256 = "a26693a2c00c00e3e1f1cbc19c3c1b2a05ab8287af37778091f66d9ce2f9f726"
 [species."DMC"]
 template = "DMC"
+template_sha256 = "5682c6b1e9cfce62086aeebdd353ac869fc96d0df534f4233d7a5f4cb1a81285"
 [species."Li+"]
 template = "Li"
+template_sha256 = "7176b39c81d9ef02a2c1edd660cab0684914492cd1b569da31710e8472102ac8"
 [species."PF6-"]
 template = "PF6"
+template_sha256 = "ee882e28633ecf09d6a0cbbe792bf3c363fdbe8c5f7ca68991f82a3775dee8ce"
 
 # Templates of base_set that this source refuses, with the reason. No fallback.
 [not_covered]
