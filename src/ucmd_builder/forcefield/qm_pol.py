@@ -8,7 +8,8 @@ What the source does with a molecule:
 
 1. It finds the molecule's template in the base set (`opls-aa-carbonates`) by graph isomorphism
    and looks the template up in the parameter file. A species without data is refused; there is
-   no fallback to R0 or to the fixed-charge set.
+   no fallback to R0 or to the fixed-charge set. `source.toml` pins every template by its SHA-256:
+   if the base set changes one, the source refuses it until `source.toml` is edited.
 2. Bonded terms, masses, the reference geometry and the LJ types and values are the template's
    (OPLS-AA of the base set). Li⁺ takes Dang's LJ as R0 does (opls-pol `lj.json`).
 3. Per atom, from the parameter file (matched by template atom name): the permanent charge q'
@@ -77,6 +78,7 @@ class SourceInfo:
     params_format: str
     params_version: int
     species_template: Mapping[str, str]
+    template_sha256: Mapping[str, str]  # species -> SHA-256 of its template file
     citations: tuple[Citation, ...]
 
 
@@ -89,7 +91,8 @@ def load_info() -> SourceInfo:
         params_file=doc["params_file"],
         params_format=doc["params_format"],
         params_version=int(doc["params_version"]),
-        species_template=dict(doc["species"]),
+        species_template={sp: v["template"] for sp, v in doc["species"].items()},
+        template_sha256={sp: v["template_sha256"] for sp, v in doc["species"].items()},
         citations=tuple(
             Citation(c["what"], c["citation"], c.get("doi"), c.get("url")) for c in doc["citations"]
         ),
@@ -273,6 +276,7 @@ class QmPolSource:
                 types.append(type_of[name])
             else:
                 t = load_template(info.base_set, info.species_template[sp])
+                t.check_pin(NAME, info.template_sha256[sp])
                 types.append(next(a.type for a in t.parameters.atoms if a.name == name))
         return PairLJ(p.species, (types[0], types[1]), p.sigma_nm, p.epsilon_kjmol, p.origin)
 
@@ -301,6 +305,7 @@ class QmPolSource:
                     f"qm-pol: {molecule.name} has formal charge {molecule.formal_charge}, "
                     f"{name} has {template.graph.formal_charge}"
                 )
+            template.check_pin(NAME, info.template_sha256[sp])
             return sp, template, mapping
         raise SourceError(
             f"qm-pol: {molecule.name} ({molecule.formula()}) matches no template of {info.base_set}"

@@ -23,14 +23,17 @@ drude = ["k_D", "mass_amu", "thole_a", "thole_cutoff_nm", "thole_screening", "ta
 li_lj = "Li+ / Li of opls-pol lj.json (Dang 1992, as adopted by OPLS&Pol)"
 
 # Parameter-file species -> template of base_set. The file's atom names must be the template's.
+# template_sha256 pins the template file (UnitcellMD task RV-14): base_set follows the fixed-charge
+# model, and ADR 0014 plans Caleman's EC for it. If a template changes there, the build stops here.
+# Which template R1 then uses is the author's choice; do not just copy the new hash.
 [species]
-EC = "EC"
-DMC = "DMC"
-EMC = "EMC"
-VC = "VC"
-PC = "PC"
-Li = "Li"
-PF6 = "PF6"
+EC = { template = "EC", template_sha256 = "672f73e7117126574671b8221c5cf43991e81eeebc0684fe55ce63d27d406c96" }
+DMC = { template = "DMC", template_sha256 = "5682c6b1e9cfce62086aeebdd353ac869fc96d0df534f4233d7a5f4cb1a81285" }
+EMC = { template = "EMC", template_sha256 = "a26693a2c00c00e3e1f1cbc19c3c1b2a05ab8287af37778091f66d9ce2f9f726" }
+VC = { template = "VC", template_sha256 = "ffe1ebe6853b935ca967b88e9b1bf777be48810f4936bbb0aea483e23b774925" }
+PC = { template = "PC", template_sha256 = "81d6bb626d9116deb4e0ae2d5893edca6448bf26573b432d569bc11b64bc8863" }
+Li = { template = "Li", template_sha256 = "7176b39c81d9ef02a2c1edd660cab0684914492cd1b569da31710e8472102ac8" }
+PF6 = { template = "PF6", template_sha256 = "ee882e28633ecf09d6a0cbbe792bf3c363fdbe8c5f7ca68991f82a3775dee8ce" }
 
 [[citations]]
 what = "Functional form of the polarizable model, SI Eq. 14 (K_LJ), the inherited form constants"

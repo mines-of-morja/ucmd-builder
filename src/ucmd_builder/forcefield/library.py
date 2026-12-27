@@ -13,6 +13,7 @@ F–P–F angles of PF₆⁻ (ADR 0009).
 
 from __future__ import annotations
 
+import hashlib
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -86,6 +87,19 @@ class Template:
     description: str
     graph: MoleculeGraph
     parameters: Parameterized
+    sha256: str
+    """SHA-256 of the template file with LF line ends, as `sha256sum` prints it."""
+
+    def check_pin(self, source: str, sha256: str) -> None:
+        """Refuse this template if it is not the one that `source` pins in its source.toml."""
+        if self.sha256 != sha256:
+            raise SourceError(
+                f"{source}: the {self.name} template of the library set {self.data_set.name!r} "
+                f"has changed (SHA-256 {self.sha256[:12]}…, pinned {sha256[:12]}…), which would "
+                f"change the packages of {source}. Decide which template {source} is to use and "
+                f"edit its source.toml: template_sha256 for the new one, or base_set for a set "
+                "that keeps the pinned one"
+            )
 
 
 def _citations(items: list[dict[str, Any]], where: str) -> tuple[Citation, ...]:
@@ -170,7 +184,8 @@ def _load_template(data_set: DataSet, name: str) -> Template:
             f"available: {', '.join(data_set.template_names())}"
         )
     where = str(path)
-    doc = tomllib.loads(path.read_text(encoding="utf-8"))
+    text = path.read_text(encoding="utf-8")
+    doc = tomllib.loads(text)
     unknown = set(doc) - TEMPLATE_KEYS
     if unknown:
         raise SourceError(f"{where}: unknown key(s) {sorted(unknown)}")
@@ -230,7 +245,8 @@ def _load_template(data_set: DataSet, name: str) -> Template:
             **({"generation": doc["generation"]} if "generation" in doc else {}),
         },
     )
-    return Template(data_set, name, doc.get("description", ""), graph, parameters)
+    sha256 = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return Template(data_set, name, doc.get("description", ""), graph, parameters, sha256)
 
 
 LJ_FORMS = (
