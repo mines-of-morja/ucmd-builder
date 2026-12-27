@@ -91,6 +91,39 @@ def test_files_round_trip(tmp_path: Path) -> None:
         from_file(tmp_path / "x.cif")
 
 
+def test_the_charge_of_an_ion_from_a_file(tmp_path: Path) -> None:
+    """XYZ and PDB files carry no formal charge, so `charge` sets it; it used to be dropped
+    without a word, and the ion went into the package as neutral (ucmd-builder#10)."""
+    from rdkit import Chem
+
+    octahedron = [(1.6, 0, 0), (-1.6, 0, 0), (0, 1.6, 0), (0, -1.6, 0), (0, 0, 1.6), (0, 0, -1.6)]
+    pf6 = ["P 0 0 0"] + ["F {} {} {}".format(*x) for x in octahedron]  # Å
+    for atoms, z in ((["Li 0 0 0"], 1), (pf6, -1)):
+        xyz = tmp_path / "ion.xyz"
+        xyz.write_text("\n".join([str(len(atoms)), "", *atoms]) + "\n")
+        g, neutral = from_file(xyz, charge=z), from_file(xyz)
+        assert (g.formal_charge, neutral.formal_charge) == (z, 0)
+        assert g.bonds == neutral.bonds == tuple((0, k) for k in range(1, len(atoms)))
+        assert g.elements == neutral.elements
+        assert np.array_equal(g.coordinates_nm, neutral.coordinates_nm)
+
+    pdb = tmp_path / "li.pdb"
+    atom = "HETATM    1 LI   LI  A   1       0.000   0.000   0.000  1.00  0.00          LI"
+    pdb.write_text(atom + "\nEND\n")
+    assert from_file(pdb, charge=1).formal_charge == 1
+    pdb.write_text(atom + "1+\nEND\n")  # a PDB file can carry it
+    assert from_file(pdb).formal_charge == from_file(pdb, charge=1).formal_charge == 1
+    with pytest.raises(MoleculeError, match="charge = -1"):
+        from_file(pdb, charge=-1)
+
+    mol = tmp_path / "li.mol"
+    for smiles, z in (("[Li+]", 1), ("[Li]", 0)):  # in a MOL file no charge means neutral
+        Chem.MolToMolFile(Chem.MolFromSmiles(smiles), str(mol))
+        assert from_file(mol, charge=z).formal_charge == z
+        with pytest.raises(MoleculeError, match="charge = "):
+            from_file(mol, charge=2)
+
+
 def test_isomorphism_maps_atoms_and_respects_elements() -> None:
     a = MoleculeGraph.make("a", ["O", "H", "H"], [(0, 1), (0, 2)])
     b = MoleculeGraph.make("b", ["H", "O", "H"], [(0, 1), (1, 2)])

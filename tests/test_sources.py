@@ -18,7 +18,7 @@ import pytest
 
 from ucmd_builder.forcefield import registry
 from ucmd_builder.forcefield.api import SourceError
-from ucmd_builder.forcefield.gromacs import GromacsTopSource, read_gro
+from ucmd_builder.forcefield.gromacs import GromacsTopSource, read_gro, read_topology
 from ucmd_builder.forcefield.library import LibrarySource, list_sets, load_set, load_template
 from ucmd_builder.forcefield.testkit import check_parameters, check_source
 from ucmd_builder.molecule import from_smiles
@@ -320,6 +320,61 @@ def test_gromacs_water_with_atomic_numbers_and_posres_block(tmp_path: Path) -> N
     assert p.conventions.combination_rule == "lorentz-berthelot"
     assert [a.charge_e for a in p.atoms] == [a.charge_e for a in ref.atoms]
     assert p.bonds[0].params == pytest.approx(ref.bonds[0].params, rel=1e-12)
+
+
+BONDS = """\
+    1 2 1 0.1012 443153.3808
+    1 3 1 0.1012 443153.3808
+"""
+OTHER = BONDS.replace("0.1012", "0.2")
+
+
+@pytest.mark.parametrize(
+    "block",
+    [
+        f"    #ifdef POSRES\n{OTHER}    #else\n{BONDS}    #endif\n",
+        f"    #ifndef POSRES\n{BONDS}    #else\n{OTHER}    #endif\n",
+        f"    #ifdef POSRES_WATER\n    #ifdef FLEXIBLE\n{OTHER}    #else\n{OTHER}    #endif\n"
+        f"{OTHER}    #else\n{BONDS}    #endif\n",
+    ],
+)
+def test_gromacs_reads_the_else_part_of_a_posres_block(tmp_path: Path, block: str) -> None:
+    """The part for a run without position restraints was dropped (ucmd-builder#11)."""
+    write(tmp_path, WATER.replace(BONDS, block))
+    plain = write(tmp_path, WATER, "plain.itp")
+    mol, options = from_smiles("O", "water"), {"file": "t.itp", "citations": CITE}
+    got = GromacsTopSource().parameterize(mol, options, base_dir=tmp_path)
+    expected = GromacsTopSource().parameterize(
+        mol, {**options, "file": plain.name}, base_dir=tmp_path
+    )
+    assert got.bonds == expected.bonds
+
+
+@pytest.mark.parametrize("block", ["    #else\n", "    #endif\n", "    #ifdef POSRES\n"])
+def test_gromacs_refuses_unbalanced_blocks(tmp_path: Path, block: str) -> None:
+    write(tmp_path, WATER + block)
+    with pytest.raises(SourceError, match=r"#else|#endif|unterminated"):
+        GromacsTopSource().parameterize(
+            from_smiles("O", "w"), {"file": "t.itp", "citations": CITE}, base_dir=tmp_path
+        )
+
+
+@pytest.mark.parametrize("name", ["S", "A", "D", "V"])
+@pytest.mark.parametrize(
+    "columns", ["{n} 32.06", "{n} 16 32.06", "{n} {n} 32.06", "{n} {n} 16 32.06"]
+)
+def test_gromacs_atom_types_named_like_a_particle_type(
+    tmp_path: Path, name: str, columns: str
+) -> None:
+    """`S` is an ordinary name for sulfur, and the particle type column is found by position."""
+    line = columns.format(n=name) + " -0.1 A 0.355 1.046"
+    path = write(tmp_path, f"[ defaults ]\n1 3 yes 0.5 0.5\n[ atomtypes ]\n{line}\n")
+    parsed = read_topology(path).atomtypes[name]
+    assert (parsed.mass, parsed.charge) == (32.06, -0.1)
+    assert (parsed.sigma_nm, parsed.epsilon_kjmol) == (0.355, 1.046)
+    virtual = write(tmp_path, path.read_text().replace(" A 0.355", " V 0.355"), "virtual.itp")
+    with pytest.raises(SourceError, match="particle type 'V'"):
+        read_topology(virtual)
 
 
 @pytest.mark.parametrize(

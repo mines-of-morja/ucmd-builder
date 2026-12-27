@@ -141,7 +141,11 @@ class Topology:
 
 
 def _read_lines(path: Path, seen: set[Path]) -> list[tuple[str, str, int]]:
-    """Comment-free lines (text, file, line number) with `#include` resolved."""
+    """Comment-free lines (text, file, line number) with `#include` resolved.
+
+    `POSRES…` counts as not defined: of `#ifdef POSRES … #else … #endif` the second part is read,
+    of `#ifndef POSRES … #else … #endif` the first.
+    """
     path = path.resolve()
     if path in seen:
         raise SourceError(f"{path}: recursive #include")
@@ -149,7 +153,8 @@ def _read_lines(path: Path, seen: set[Path]) -> list[tuple[str, str, int]]:
         raise SourceError(f"{path}: file not found")
     seen = seen | {path}
     out: list[tuple[str, str, int]] = []
-    skipping = 0
+    # one entry per open #if…: [this branch is read, #else was seen]
+    open_blocks: list[list[bool]] = []
     for number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
         line = raw.split(";", 1)[0].strip()
         if not line:
@@ -157,13 +162,21 @@ def _read_lines(path: Path, seen: set[Path]) -> list[tuple[str, str, int]]:
         if line.startswith("#"):
             words = line.split()
             directive = words[0]
-            if directive == "#ifdef" and len(words) == 2 and words[1].startswith("POSRES"):
-                skipping += 1
+            reading = all(read for read, _ in open_blocks)
+            posres = len(words) == 2 and words[1].startswith("POSRES")
+            if directive in ("#ifdef", "#ifndef") and posres:
+                open_blocks.append([directive == "#ifndef", False])
                 continue
-            if directive == "#endif" and skipping:
-                skipping -= 1
+            if directive in ("#if", "#ifdef", "#ifndef") and not reading:
+                open_blocks.append([False, False])  # in a part that is not read
                 continue
-            if skipping:
+            if directive == "#else" and open_blocks and not open_blocks[-1][1]:
+                open_blocks[-1] = [not open_blocks[-1][0], True]
+                continue
+            if directive == "#endif" and open_blocks:
+                open_blocks.pop()
+                continue
+            if not reading:
                 continue
             if directive == "#include" and len(words) == 2:
                 target = path.parent / words[1].strip('"<>')
@@ -173,9 +186,9 @@ def _read_lines(path: Path, seen: set[Path]) -> list[tuple[str, str, int]]:
                 f"{path}:{number}: preprocessor directive {directive!r} is not supported "
                 "(only #include of local files and #ifdef POSRES blocks)"
             )
-        if not skipping:
+        if all(read for read, _ in open_blocks):
             out.append((line, str(path), number))
-    if skipping:
+    if open_blocks:
         raise SourceError(f"{path}: unterminated #ifdef")
     return out
 
@@ -245,8 +258,10 @@ def _parse_defaults(words: list[str], where: str) -> Conventions:
 
 
 def _parse_atomtype(words: list[str], where: str, defaults: Conventions | None) -> AtomType:
-    p = next((i for i, w in enumerate(words) if w in PTYPES), None)
-    if p is None or p < 3 or len(words) < p + 3:
+    # name [bonded type] [atomic number] mass charge ptype sigma epsilon: found by position, in the
+    # order grompp tries them, because a type may itself be named S, A, D or V
+    p = next((i for i in (5, 3, 4) if i < len(words) and words[i] in PTYPES), None)
+    if p is None or len(words) < p + 3:
         raise SourceError(f"{where}: cannot read [ atomtypes ] line {' '.join(words)!r}")
     if words[p] != "A":
         raise SourceError(
